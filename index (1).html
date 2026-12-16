@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orçamento Fechado | Por que o paciente diz "vou pensar" e nunca mais volta</title>
+  <meta name="description" content="Para donos de clínica odontológica de 1 a 5 cadeiras: entenda quanto os orçamentos parados somam na sua clínica e onde o tratamento se perde.">
+  <meta property="og:title" content="Por que o paciente diz &quot;vou pensar&quot; e nunca mais volta">
+  <meta property="og:description" content="Assista e entenda quanto os orçamentos parados somam na sua clínica.">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- PIXEL DO META: cole aqui o código do seu Pixel (Gerenciador de Eventos) -->
+
+  <style>
+    :root {
+      --navy: #0F2742;
+      --navy-hover: #1A3A5E;
+      --text: #1F2933;
+      --muted: #5B6773;
+      --line: #E3E8ED;
+      --bg-soft: #EEF2F5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Poppins", system-ui, -apple-system, sans-serif;
+      background: #FFFFFF;
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 40px 20px 56px;
+      text-align: center;
+    }
+    .brand {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--navy);
+      margin-bottom: 28px;
+    }
+    .eyebrow {
+      display: inline-block;
+      background: var(--bg-soft);
+      color: var(--navy);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: clamp(26px, 5vw, 40px);
+      line-height: 1.2;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 16px;
+    }
+    h1 em { font-style: normal; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+    h2 {
+      font-size: clamp(16px, 2.6vw, 20px);
+      font-weight: 400;
+      color: var(--muted);
+      max-width: 680px;
+      margin: 0 auto 32px;
+    }
+    .money {
+      font-weight: 700;
+      color: var(--navy);
+      background: linear-gradient(transparent 58%, #FFD84D 58%, #FFD84D 92%, transparent 92%);
+      padding: 0 3px;
+    }
+    .video {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 32px;
+      box-shadow: 0 12px 32px rgba(15, 39, 66, 0.10);
+    }
+    .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .video-placeholder {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: var(--muted); font-size: 15px; gap: 10px;
+    }
+    .play {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: var(--navy);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .play::after {
+      content: ""; margin-left: 5px;
+      border-left: 18px solid #fff; border-top: 11px solid transparent; border-bottom: 11px solid transparent;
+    }
+    .sound { font-size: 13px; color: var(--muted); margin-bottom: 32px; }
+    .cta-box { max-width: 560px; margin: 0 auto; }
+    .cta {
+      display: block;
+      width: 100%;
+      background: var(--navy);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 18px;
+      font-weight: 600;
+      padding: 18px 24px;
+      border-radius: 12px;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .cta:hover { background: var(--navy-hover); transform: translateY(-1px); }
+    .cta small { display: block; font-size: 13px; font-weight: 400; opacity: 0.85; margin-top: 4px; }
+    .cta-note { font-size: 14px; color: var(--muted); margin-top: 14px; }
+    .bring {
+      margin: 36px auto 0;
+      max-width: 560px;
+      text-align: left;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px 24px;
+    }
+    .bring p { font-weight: 600; color: var(--navy); margin-bottom: 8px; }
+    .bring ol { padding-left: 20px; color: var(--text); }
+    .bring li { margin: 4px 0; }
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 24px 20px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    footer a { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="brand">Orçamento Fechado</div>
+
+    <span class="eyebrow">Para donos de clínica odontológica de 1 a 5 cadeiras</span>
+
+    <h1>Por que o paciente que avaliou na sua clínica diz <em>"vou pensar"</em> e nunca mais volta</h1>
+
+    <h2>Descubra quanto <strong class="money">dinheiro</strong> a sua clínica <strong class="money">deixa de ganhar todo mês</strong> com pacientes que já avaliaram e nunca voltaram. E em que ponto, entre a avaliação e a cadeira, esse <strong class="money">dinheiro</strong> escapa.</h2>
+
+    <div class="video">
+      <!--
+        VÍDEO: apague o bloco .video-placeholder abaixo e cole o iframe do seu player aqui.
+        Exemplo YouTube (não listado):
+        <iframe src="https://www.youtube.com/embed/SEU_ID?rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        Exemplo Vimeo / Panda Video: use o código de incorporação que a plataforma fornece.
+      -->
+      <div class="video-placeholder">
+        <div class="play"></div>
+        <span>Seu vídeo entra aqui</span>
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <!-- CTA: troque o href pelo seu link do Calendly -->
+      <a class="cta" href="https://calendly.com/SEU-LINK" target="_blank" rel="noopener">
+        Quero calcular o dinheiro parado na minha clínica
+        <small>Agendar reunião de 45 minutos com Daniel Souza</small>
+      </a>
+    </div>
+  </main>
+
+  <footer>
+    Orçamento Fechado · Agenda Cheia Odonto · Daniel Souza
+  </footer>
+</body>
+</html>
