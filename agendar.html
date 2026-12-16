@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orçamento Fechado | Agende sua reunião</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- PIXEL DO META: cole aqui o mesmo código do Pixel que está no index.html -->
+
+  <style>
+    :root {
+      --navy: #0F2742;
+      --navy-hover: #1A3A5E;
+      --text: #1F2933;
+      --muted: #5B6773;
+      --line: #E3E8ED;
+      --soft: #EEF2F5;
+      --yellow: #FFD84D;
+      --red: #C0392B;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Poppins", system-ui, -apple-system, sans-serif;
+      background: #FFFFFF;
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 620px; margin: 0 auto; padding: 32px 20px 56px; }
+    .brand {
+      text-align: center; font-size: 13px; font-weight: 600; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--navy); margin-bottom: 24px;
+    }
+    .progress { height: 6px; background: var(--soft); border-radius: 999px; overflow: hidden; margin-bottom: 28px; }
+    .progress div { height: 100%; width: 0; background: var(--navy); transition: width 0.3s ease; }
+    .step-count { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    h1 { font-size: clamp(22px, 4.5vw, 28px); line-height: 1.25; color: var(--navy); margin-bottom: 8px; }
+    .hint { color: var(--muted); font-size: 15px; margin-bottom: 22px; }
+    .highlight { background: linear-gradient(transparent 58%, var(--yellow) 58%, var(--yellow) 92%, transparent 92%); padding: 0 3px; }
+
+    input[type="text"], input[type="email"], input[type="tel"] {
+      width: 100%; font: inherit; font-size: 17px; padding: 16px 18px;
+      border: 1.5px solid var(--line); border-radius: 12px; outline: none; transition: border-color 0.2s;
+    }
+    input:focus { border-color: var(--navy); }
+    .error { color: var(--red); font-size: 14px; margin-top: 8px; min-height: 20px; }
+
+    .options { display: grid; gap: 10px; }
+    .option {
+      display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+      font: inherit; font-size: 16px; color: var(--text); background: #FFFFFF;
+      border: 1.5px solid var(--line); border-radius: 12px; padding: 15px 18px; cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .option:hover { border-color: var(--navy); }
+    .option.selected { border-color: var(--navy); background: var(--soft); }
+    .option .key {
+      flex: none; width: 26px; height: 26px; border-radius: 7px; border: 1.5px solid var(--line);
+      display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: var(--muted);
+    }
+    .option.selected .key { background: var(--navy); border-color: var(--navy); color: #FFFFFF; }
+
+    .actions { display: flex; gap: 10px; margin-top: 24px; }
+    .btn {
+      font: inherit; font-size: 17px; font-weight: 600; border-radius: 12px; padding: 15px 22px;
+      cursor: pointer; border: none; transition: background 0.2s;
+    }
+    .btn-primary { background: var(--navy); color: #FFFFFF; flex: 1; }
+    .btn-primary:hover { background: var(--navy-hover); }
+    .btn-primary:disabled { opacity: 0.45; cursor: default; }
+    .btn-back { background: #FFFFFF; color: var(--muted); border: 1.5px solid var(--line); }
+
+    /* Agenda */
+    .days { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 18px; scrollbar-width: thin; }
+    .day {
+      flex: none; min-width: 74px; font: inherit; background: #FFFFFF; border: 1.5px solid var(--line);
+      border-radius: 12px; padding: 10px 8px; cursor: pointer; text-align: center; color: var(--text);
+    }
+    .day small { display: block; font-size: 12px; color: var(--muted); text-transform: capitalize; }
+    .day strong { font-size: 18px; color: var(--navy); }
+    .day.selected { background: var(--navy); border-color: var(--navy); }
+    .day.selected small, .day.selected strong { color: #FFFFFF; }
+    .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+    .slot {
+      font: inherit; font-size: 16px; font-weight: 500; background: #FFFFFF; color: var(--navy);
+      border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 0; cursor: pointer;
+    }
+    .slot:hover { border-color: var(--navy); }
+    .slot.selected { background: var(--navy); border-color: var(--navy); color: #FFFFFF; }
+    .tz { font-size: 13px; color: var(--muted); margin-top: 14px; }
+    .loading { color: var(--muted); padding: 20px 0; }
+
+    .final { text-align: center; padding-top: 20px; }
+    .final .icon {
+      width: 64px; height: 64px; border-radius: 50%; background: var(--navy); color: #FFFFFF;
+      display: flex; align-items: center; justify-content: center; font-size: 30px; margin: 0 auto 20px;
+    }
+    .final .box { background: var(--soft); border-radius: 12px; padding: 16px; margin-top: 18px; font-weight: 500; color: var(--navy); }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="brand">Orçamento Fechado</div>
+    <div class="progress" id="progress"><div></div></div>
+    <div id="app"></div>
+  </main>
+
+  <script>
+    /* =========================================================
+       CONFIGURAÇÃO
+       SCRIPT_URL: cole aqui a URL do App da Web do Google Apps Script
+       (passo a passo no arquivo Codigo.gs). Enquanto estiver vazio,
+       a página funciona em modo de teste: mostra horários padrão e
+       NÃO salva nada.
+       ========================================================= */
+    const SCRIPT_URL = "";
+
+    // Horários padrão do modo de teste (o Apps Script substitui pela sua agenda real)
+    const DEFAULT_TIMES = ["09:00", "10:00", "11:00", "14:00", "15:00", "16:00", "17:00"];
+    const DEFAULT_DAYS_AHEAD = 14;
+
+    // ===== Perguntas =====
+    const QUESTIONS = [
+      { id: "nome", type: "text", title: "Qual é o seu nome?", hint: "Como você gosta de ser chamado.", placeholder: "Seu nome" },
+      { id: "email", type: "email", title: "Qual é o seu melhor e-mail?", hint: "O convite da reunião chega nele.", placeholder: "voce@clinica.com.br" },
+      { id: "whatsapp", type: "tel", title: "Qual é o seu WhatsApp?", hint: "Com DDD. É por onde eu confirmo a reunião.", placeholder: "(21) 99999-9999" },
+      { id: "papel", type: "choice", title: "Qual é o seu papel na clínica?",
+        options: ["Sou dono(a) ou sócio(a)", "Sou dentista, mas não sou sócio(a)", "Sou secretária ou gestor(a)", "Outro"] },
+      { id: "cadeiras", type: "choice", title: "Quantas cadeiras a sua clínica tem?",
+        options: ["1 cadeira", "2 a 3 cadeiras", "4 a 5 cadeiras", "Mais de 5 cadeiras"] },
+      { id: "orcamentos", type: "choice", title: "Quantos orçamentos a clínica passa por mês, mais ou menos?",
+        options: ["Menos de 10", "Entre 10 e 30", "Entre 30 e 60", "Mais de 60"] },
+      { id: "investimento", type: "choice",
+        title: "Se a reunião mostrar quanto <span class='highlight'>dinheiro</span> está parado na sua clínica, você tem condições de investir para recuperar esse dinheiro nos próximos 30 dias?",
+        options: ["Sim", "Sim, dependendo da proposta", "Não neste momento"] },
+      { id: "tratamento", type: "choice", title: "Última: qual tratamento mais fica parado depois do orçamento?", hint: "Pergunta bônus. Me ajuda a preparar a reunião.",
+        options: ["Implante", "Prótese", "Ortodontia / alinhadores", "Estética (lentes, facetas, clareamento)", "Outro"] }
+    ];
+
+    // ===== Critério de qualificação =====
+    function isQualified(a) {
+      const decisor = a.papel === "Sou dono(a) ou sócio(a)";
+      const volume = a.orcamentos !== "Menos de 10";
+      const investe = a.investimento !== "Não neste momento";
+      return decisor && volume && investe;
+    }
+
+    // ===== Estado =====
+    const answers = {};
+    let step = 0;
+    let slotsByDay = {};
+    let selectedDay = null;
+    let selectedSlot = null;
+    const app = document.getElementById("app");
+    const bar = document.querySelector("#progress div");
+    const TZ = "America/Sao_Paulo";
+
+    function track(event) { try { if (window.fbq) fbq("track", event); } catch (e) {} }
+    function setProgress(p) { bar.style.width = p + "%"; }
+    function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+    function maskPhone(v) {
+      const d = v.replace(/\D/g, "").slice(0, 11);
+      if (d.length <= 2) return d.length ? "(" + d : "";
+      if (d.length <= 6) return "(" + d.slice(0, 2) + ") " + d.slice(2);
+      if (d.length <= 10) return "(" + d.slice(0, 2) + ") " + d.slice(2, 6) + "-" + d.slice(6);
+      return "(" + d.slice(0, 2) + ") " + d.slice(2, 7) + "-" + d.slice(7);
+    }
+
+    function validate(q, v) {
+      if (!v || !v.trim()) return "Preencha para continuar.";
+      if (q.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())) return "Confira o e-mail.";
+      if (q.type === "tel" && v.replace(/\D/g, "").length < 10) return "Coloque o número com DDD.";
+      return "";
+    }
+
+    // ===== Perguntas =====
+    function renderQuestion() {
+      const q = QUESTIONS[step];
+      setProgress((step / (QUESTIONS.length + 1)) * 100);
+      let body = "";
+      if (q.type === "choice") {
+        body = '<div class="options">' + q.options.map((o, i) =>
+          `<button type="button" class="option${answers[q.id] === o ? " selected" : ""}" data-value="${esc(o)}">
+             <span class="key">${String.fromCharCode(65 + i)}</span><span>${esc(o)}</span></button>`).join("") + "</div>";
+      } else {
+        body = `<input id="field" type="${q.type}" placeholder="${esc(q.placeholder)}" value="${esc(answers[q.id] || "")}"
+                  autocomplete="${q.type === "email" ? "email" : q.type === "tel" ? "tel" : "name"}">
+                <div class="error" id="err"></div>`;
+      }
+      app.innerHTML = `
+        <div class="step-count">Pergunta ${step + 1} de ${QUESTIONS.length}</div>
+        <h1>${q.title}</h1>
+        ${q.hint ? `<p class="hint">${q.hint}</p>` : '<div style="height:14px"></div>'}
+        ${body}
+        <div class="actions">
+          ${step > 0 ? '<button type="button" class="btn btn-back" id="back">Voltar</button>' : ""}
+          ${q.type !== "choice" ? '<button type="button" class="btn btn-primary" id="next">Continuar</button>' : ""}
+        </div>`;
+
+      if (q.type === "choice") {
+        app.querySelectorAll(".option").forEach(b => b.addEventListener("click", () => {
+          answers[q.id] = b.dataset.value;
+          app.querySelectorAll(".option").forEach(x => x.classList.remove("selected"));
+          b.classList.add("selected");
+          setTimeout(next, 220);
+        }));
+      } else {
+        const f = document.getElementById("field");
+        f.focus();
+        if (q.type === "tel") f.addEventListener("input", () => { f.value = maskPhone(f.value); });
+        f.addEventListener("keydown", e => { if (e.key === "Enter") next(); });
+        document.getElementById("next").addEventListener("click", next);
+      }
+      const back = document.getElementById("back");
+      if (back) back.addEventListener("click", () => { step--; renderQuestion(); });
+    }
+
+    function next() {
+      const q = QUESTIONS[step];
+      if (q.type !== "choice") {
+        const v = document.getElementById("field").value;
+        const err = validate(q, v);
+        if (err) { document.getElementById("err").textContent = err; return; }
+        answers[q.id] = v.trim();
+      } else if (!answers[q.id]) return;
+
+      if (step < QUESTIONS.length - 1) { step++; renderQuestion(); return; }
+      finishForm();
+    }
+
+    async function finishForm() {
+      if (isQualified(answers)) {
+        track("Lead");
+        renderCalendar();
+      } else {
+        app.innerHTML = '<p class="loading">Enviando...</p>';
+        await send({ answers, qualified: false });
+        renderThanks();
+      }
+    }
+
+    // ===== Agenda =====
+    function dayKey(d) { return d.toLocaleDateString("en-CA", { timeZone: TZ }); }
+    function timeLabel(d) { return d.toLocaleTimeString("pt-BR", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }); }
+
+    function defaultSlots() {
+      const out = [];
+      const now = new Date();
+      for (let i = 1; i <= DEFAULT_DAYS_AHEAD; i++) {
+        const base = new Date(now.getTime() + i * 86400000);
+        const key = dayKey(base);
+        const dow = new Date(key + "T12:00:00-03:00").getUTCDay();
+        if (dow === 0 || dow === 6) continue;
+        DEFAULT_TIMES.forEach(t => out.push(new Date(key + "T" + t + ":00-03:00").toISOString()));
+      }
+      return out;
+    }
+
+    async function loadSlots() {
+      let list = [];
+      if (SCRIPT_URL) {
+        try {
+          const r = await fetch(SCRIPT_URL + "?action=slots");
+          const j = await r.json();
+          list = j.slots || [];
+        } catch (e) { list = []; }
+      } else {
+        list = defaultSlots();
+      }
+      slotsByDay = {};
+      list.forEach(iso => {
+        const d = new Date(iso);
+        const k = dayKey(d);
+        (slotsByDay[k] = slotsByDay[k] || []).push(iso);
+      });
+    }
+
+    async function renderCalendar() {
+      setProgress(90);
+      app.innerHTML = `
+        <div class="step-count">Último passo</div>
+        <h1>Perfeito, ${esc(answers.nome.split(" ")[0])}. Escolha o melhor horário para a sua reunião.</h1>
+        <p class="hint">Reunião online de 45 minutos comigo, Daniel Souza.</p>
+        <div id="cal"><p class="loading">Carregando horários...</p></div>`;
+      await loadSlots();
+      const days = Object.keys(slotsByDay).sort();
+      const cal = document.getElementById("cal");
+      if (!days.length) {
+        cal.innerHTML = '<p class="hint">Não encontrei horários livres agora. Vou te chamar no WhatsApp para combinar.</p>';
+        await send({ answers, qualified: true, slot: null });
+        return;
+      }
+      if (!selectedDay || !slotsByDay[selectedDay]) selectedDay = days[0];
+      drawCalendar(days);
+    }
+
+    function drawCalendar(days) {
+      const cal = document.getElementById("cal");
+      const dayBtns = days.map(k => {
+        const d = new Date(k + "T12:00:00-03:00");
+        const wd = d.toLocaleDateString("pt-BR", { timeZone: TZ, weekday: "short" }).replace(".", "");
+        const dm = d.toLocaleDateString("pt-BR", { timeZone: TZ, day: "2-digit", month: "2-digit" });
+        return `<button type="button" class="day${k === selectedDay ? " selected" : ""}" data-day="${k}"><small>${wd}</small><strong>${dm}</strong></button>`;
+      }).join("");
+      const slotBtns = slotsByDay[selectedDay].map(iso =>
+        `<button type="button" class="slot${iso === selectedSlot ? " selected" : ""}" data-slot="${iso}">${timeLabel(new Date(iso))}</button>`).join("");
+      cal.innerHTML = `
+        <div class="days">${dayBtns}</div>
+        <div class="slots">${slotBtns}</div>
+        <p class="tz">Horários de Brasília.</p>
+        <div class="error" id="err"></div>
+        <div class="actions"><button type="button" class="btn btn-primary" id="confirm" ${selectedSlot ? "" : "disabled"}>Confirmar reunião</button></div>`;
+      cal.querySelectorAll(".day").forEach(b => b.addEventListener("click", () => { selectedDay = b.dataset.day; selectedSlot = null; drawCalendar(days); }));
+      cal.querySelectorAll(".slot").forEach(b => b.addEventListener("click", () => { selectedSlot = b.dataset.slot; drawCalendar(days); }));
+      document.getElementById("confirm").addEventListener("click", book);
+    }
+
+    async function book() {
+      const btn = document.getElementById("confirm");
+      btn.disabled = true; btn.textContent = "Confirmando...";
+      const res = await send({ answers, qualified: true, slot: selectedSlot });
+      if (res && res.ok === false && res.error === "slot_taken") {
+        selectedSlot = null;
+        await renderCalendar();
+        document.getElementById("err").textContent = "Esse horário acabou de ser ocupado. Escolha outro, por favor.";
+        return;
+      }
+      track("Schedule");
+      renderBooked(res);
+    }
+
+    async function send(payload) {
+      if (!SCRIPT_URL) { console.log("[modo de teste] envio:", payload); return { ok: true }; }
+      try {
+        const r = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
+        return await r.json();
+      } catch (e) { return { ok: true }; }
+    }
+
+    // ===== Telas finais =====
+    function renderBooked(res) {
+      setProgress(100);
+      const d = new Date(selectedSlot);
+      const when = d.toLocaleDateString("pt-BR", { timeZone: TZ, weekday: "long", day: "2-digit", month: "long" }) + " às " + timeLabel(d);
+      app.innerHTML = `
+        <div class="final">
+          <div class="icon">✓</div>
+          <h1>Reunião confirmada!</h1>
+          <p class="hint">O convite com o link da videochamada foi enviado para <strong>${esc(answers.email)}</strong>. Vou confirmar com você pelo WhatsApp também.</p>
+          <div class="box">${when.charAt(0).toUpperCase() + when.slice(1)}</div>
+          <p class="hint" style="margin-top:18px">Para aproveitar melhor a reunião, tenha em mãos quantos orçamentos a clínica passa por mês, quantos fecham e o seu ticket médio.</p>
+        </div>`;
+    }
+
+    function renderThanks() {
+      setProgress(100);
+      app.innerHTML = `
+        <div class="final">
+          <div class="icon">✓</div>
+          <h1>Obrigado, ${esc(answers.nome.split(" ")[0])}!</h1>
+          <p class="hint">Recebemos as suas respostas. Em breve entraremos em contato pelo WhatsApp.</p>
+        </div>`;
+    }
+
+    renderQuestion();
+  </script>
+</body>
+</html>
