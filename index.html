@@ -160,13 +160,8 @@
     <h2>Descubra quanto <strong class="money">dinheiro</strong> a sua clínica <strong class="money">deixa de ganhar todo mês</strong> com pacientes que já avaliaram e nunca voltaram. E em que ponto, entre a avaliação e a cadeira, esse <strong class="money">dinheiro</strong> escapa.</h2>
 
     <div class="video">
-      <!--
-        VÍDEO: apague o bloco .video-placeholder abaixo e cole o iframe do seu player aqui.
-        Exemplo YouTube (não listado):
-        <iframe src="https://www.youtube.com/embed/SEU_ID?rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-        Exemplo Vimeo / Panda Video: use o código de incorporação que a plataforma fornece.
-      -->
-      <div class="video-placeholder">
+      <div id="player"></div>
+      <div class="video-placeholder" id="placeholder">
         <div class="play"></div>
         <span>Seu vídeo entra aqui</span>
       </div>
@@ -183,5 +178,56 @@
   <footer>
     Orçamento Fechado · Agenda Cheia Odonto · Daniel Souza
   </footer>
+
+  <script>
+    /* =========================================================
+       VÍDEO DO YOUTUBE + EVENTOS NO PIXEL
+       Cole entre as aspas só o ID do vídeo do YouTube.
+       Ex.: no link https://youtu.be/AbC123xYz o ID é AbC123xYz
+       ========================================================= */
+    const YOUTUBE_ID = "";
+
+    function px(nome) { try { if (window.fbq) fbq('trackCustom', nome); } catch (e) {} }
+
+    if (YOUTUBE_ID) {
+      document.getElementById('placeholder').style.display = 'none';
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(tag);
+
+      let player, timer, deuPlay = false;
+      const marcos = { 25: 'Video25', 50: 'Video50', 75: 'Video75', 95: 'VideoAssistido' };
+      const enviados = {};
+
+      window.onYouTubeIframeAPIReady = function () {
+        player = new YT.Player('player', {
+          videoId: YOUTUBE_ID,
+          width: '100%', height: '100%',
+          playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
+          events: { onStateChange: mudou }
+        });
+      };
+
+      function mudou(e) {
+        if (e.data === YT.PlayerState.PLAYING) {
+          if (!deuPlay) { deuPlay = true; px('VideoPlay'); }
+          clearInterval(timer);
+          timer = setInterval(progresso, 2000);
+        } else {
+          clearInterval(timer);
+          if (e.data === YT.PlayerState.ENDED) progresso(true);
+        }
+      }
+
+      function progresso(fim) {
+        const dur = player.getDuration();
+        if (!dur) return;
+        const pct = fim === true ? 100 : (player.getCurrentTime() / dur) * 100;
+        Object.keys(marcos).forEach(m => {
+          if (pct >= +m && !enviados[m]) { enviados[m] = true; px(marcos[m]); }
+        });
+      }
+    }
+  </script>
 </body>
 </html>
