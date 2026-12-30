@@ -158,6 +158,13 @@
       return decisor && volume && investe;
     }
 
+    // ===== Origem do lead (anúncio) =====
+    const params = new URLSearchParams(location.search);
+    const utm = { origem: params.get("origem") || "agendar" };
+    ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid"]
+      .forEach(k => { if (params.get(k)) utm[k] = params.get(k); });
+    const leadId = "L" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
     // ===== Estado =====
     const answers = {};
     let step = 0;
@@ -238,13 +245,19 @@
         answers[q.id] = v.trim();
       } else if (!answers[q.id]) return;
 
-      if (step < QUESTIONS.length - 1) { step++; renderQuestion(); return; }
+      if (step < QUESTIONS.length - 1) {
+        step++;
+        saveProgress("Pergunta " + (step + 1) + ": " + QUESTIONS[step].id);
+        renderQuestion();
+        return;
+      }
       finishForm();
     }
 
     async function finishForm() {
       if (isQualified(answers)) {
         track("Lead");
+        saveProgress("Viu a agenda e não marcou");
         renderCalendar();
       } else {
         app.innerHTML = '<p class="loading">Enviando...</p>';
@@ -339,6 +352,11 @@
         document.getElementById("err").textContent = "Esse horário acabou de ser ocupado. Escolha outro, por favor.";
         return;
       }
+      if (!res || res.ok === false) {
+        btn.disabled = false; btn.textContent = "Tentar de novo";
+        document.getElementById("err").textContent = "Não consegui confirmar o horário. Veja se o convite chegou no seu e-mail. Se não chegou, confira a internet e tente de novo.";
+        return;
+      }
       track("Schedule");
       renderBooked(res);
     }
@@ -346,9 +364,16 @@
     async function send(payload) {
       if (!SCRIPT_URL) { console.log("[modo de teste] envio:", payload); return { ok: true }; }
       try {
-        const r = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
+        const r = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ leadId, utm, ...payload }) });
         return await r.json();
-      } catch (e) { return { ok: true }; }
+      } catch (e) { return { ok: false, error: "sem_resposta" }; }
+    }
+
+    // Salva onde a pessoa está, a partir do WhatsApp, para você poder retomar quem parar.
+    function saveProgress(parouEm) {
+      if (!SCRIPT_URL || !answers.whatsapp) return;
+      fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", keepalive: true,
+        body: JSON.stringify({ kind: "progress", leadId, utm, parouEm, answers }) }).catch(() => {});
     }
 
     // ===== Telas finais =====
